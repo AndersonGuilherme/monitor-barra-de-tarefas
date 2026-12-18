@@ -512,6 +512,7 @@ public class TaskbarMeter : ApplicationContext
     readonly ToolStripMenuItem startupItem;
     readonly NotifyIcon tray;
     SettingsWindow settings;
+    UpdatesWindow updates;
     static EventWaitHandle settingsRequest;
     static bool openSettingsOnStart;
     int sampleBusy;
@@ -592,6 +593,7 @@ public class TaskbarMeter : ApplicationContext
     {
         Menu = new ContextMenuStrip();
         Menu.Items.Add("Configurações...", null, delegate { ShowSettings(); });
+        Menu.Items.Add("Verificar atualizações...", null, delegate { ShowUpdates(); });
         Menu.Items.Add(new ToolStripSeparator());
         Menu.Items.Add("Gerenciador de Tarefas", null, delegate { OpenTaskMgr(); });
         Menu.Items.Add("Atualizar uso do Claude agora", null, delegate { ClaudeUsage.Refresh(); });
@@ -636,6 +638,12 @@ public class TaskbarMeter : ApplicationContext
         settings.Activate();
     }
     public void Repaint() { foreach (var w in windows.Values) w.Place(true); }
+    public void ShowUpdates()
+    {
+        if (updates == null || updates.IsDisposed) updates = new UpdatesWindow();
+        updates.Show(); if (updates.WindowState == FormWindowState.Minimized) updates.WindowState = FormWindowState.Normal;
+        Native.ShowWindow(updates.Handle, 5); updates.Activate();
+    }
     public void Shutdown() { Quit(); }
 
     static string StartupLink
@@ -663,6 +671,7 @@ public class TaskbarMeter : ApplicationContext
         gpuTimer.Dispose();
         HardwareSensors.Close();
         if (settings != null) settings.Close();
+        if (updates != null) updates.Close();
         tray.Visible = false;
         tray.Dispose();
         foreach (var w in windows.Values) w.Close();

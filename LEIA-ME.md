@@ -6,9 +6,9 @@ Monitor para Windows x64 com CPU, RAM, GPU, VRAM, temperaturas e uso do Claude n
 
 ## Baixar e reinstalar depois de formatar
 
-1. Entre no GitHub com a conta que tem acesso a este repositório privado.
+1. Abra este repositório público no GitHub. Não é necessário fazer login para baixar o programa.
 2. Abra [a versão mais recente](https://github.com/AndersonGuilherme/monitor-barra-de-tarefas/releases/latest).
-3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.3-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
+3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.4-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
 4. Extraia o ZIP inteiro em uma pasta. Não execute o instalador dentro da visualização de ZIP do Windows.
 5. Dê dois cliques em **Instalar.cmd**. Ele instala na sua pasta de aplicativos, cria atalhos na Área de Trabalho e no menu Iniciar e solicita uma autorização administrativa para iniciar com o Windows já lendo as temperaturas.
 6. Abra o atalho **Monitor da Barra de Tarefas**. Se ele já estiver rodando, abrir novamente mostra as configurações.
@@ -55,7 +55,7 @@ No PowerShell do Windows, dentro da pasta do repositório:
 
 ```powershell
 .\compilar.ps1 -Testar
-.\empacotar.ps1 -Version 1.0.3
+.\empacotar.ps1 -Version 1.0.4
 ```
 
 As dependências são baixadas da versão oficial **LibreHardwareMonitor v0.9.6**, com SHA256 fixo verificado antes da extração. O pacote final e seu checksum são gerados em `dist`. Não é preciso Visual Studio: o script usa o compilador do .NET Framework do Windows. GitHub Actions também compila, testa e guarda o pacote como artefato.
@@ -70,3 +70,11 @@ O ícone do aplicativo é próprio e pode ser reproduzido por `criar-icone.ps1`.
 
 
 
+
+## Atualizar pelo próprio programa
+
+Use **Verificar atualizações** no menu perto do relógio, ou **Configurações > Atualizações**. A janela mostra a versão instalada, as novidades da versão estável mais recente e o botão **Baixar e instalar** quando existir uma versão mais nova.
+
+O atualizador consulta exclusivamente este repositório público e baixa o ZIP pelo GitHub. Não precisa de Git instalado, conta ou token. O arquivo é verificado pelo SHA256 publicado e pelo digest do GitHub, quando disponível. Antes de substituir os arquivos, a versão anterior é copiada para backup. A atualização reinicia o monitor e preserva o login do Claude, as preferências e a tarefa de inicialização com temperaturas.
+
+O Windows pode pedir autorização para substituir o programa em execução. Se o download ou a validação falhar, a instalação não é alterada; se a substituição falhar, o instalador tenta restaurar os arquivos do backup. Resultado e backups ficam em `%LOCALAPPDATA%\TaskbarMonitor`, nas pastas de atualização. A verificação é manual: o programa não instala versões sem sua confirmação.

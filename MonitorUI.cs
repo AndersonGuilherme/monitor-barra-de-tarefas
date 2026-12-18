@@ -159,6 +159,12 @@ sealed class SettingsWindow : Form
         TabPage display = Page(tabs, "  Exibição  ");
         TabPage claude = Page(tabs, "  Conta Claude  ");
         TabPage sensors = Page(tabs, "  Temperaturas  ");
+        TabPage updates = Page(tabs, "  Atualizações  ");
+        AddLabel(updates, "Atualizações pelo GitHub", 20, 20, 730, 35, 17);
+        AddLabel(updates, "Versão instalada: v" + GitHubUpdates.CurrentVersion.ToString(3), 20, 72, 730, 30, 11);
+        AddLabel(updates, "Verifique novas versões, consulte as mudanças e instale sem baixar ZIP manualmente.\nSeu login do Claude, suas preferências e a inicialização com temperaturas são preservados.", 20, 118, 740, 70, 11);
+        B(updates, "Verificar e instalar atualizações", 22, 212, 350, delegate { app.ShowUpdates(); });
+        AddLabel(updates, "As atualizações vêm do repositório público no GitHub. Não é necessário instalar o Git, entrar em uma conta nem informar um token.", 20, 277, 740, 75, 10);
         AddLabel(display, "Escolha os indicadores da barra", 20, 16, 720, 28, 14);
         AddLabel(display, "As alterações entram em vigor ao salvar. Pelo menos um indicador deve ficar ativo.", 20, 49, 750, 32, 10);
         choices = new CheckedListBox { Location = new Point(22, 90), Size = new Size(440, 285), CheckOnClick = true, BorderStyle = BorderStyle.None, BackColor = card, ForeColor = ink, Font = new Font("Segoe UI", 11) };
@@ -187,6 +193,16 @@ sealed class SettingsWindow : Form
         sensors.Controls.Add(sensorValues);
         AddLabel(sensors, "Quando houver vários sensores, a barra mostra a maior temperatura do grupo.", 22, 390, 750, 28, 9);
         feedback = L("As preferências ficam salvas neste computador.", 29, 596, 560, 32); feedback.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        try
+        {
+            string resultPath = Path.Combine(Preferences.Folder, "update-result.json");
+            if (File.Exists(resultPath) && (DateTime.Now - File.GetLastWriteTime(resultPath)).TotalMinutes < 5)
+            {
+                var result = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(resultPath));
+                feedback.Text = Convert.ToBoolean(result["Success"]) ? "Atualizado para v" + Convert.ToString(result["Version"]) + ". Suas preferências foram mantidas." : "A atualização falhou. Consulte a versão anterior e o resultado em Atualizações.";
+            }
+        }
+        catch { }
         var save = B(this, "Salvar alterações", 664, 588, 188, delegate { Save(); }); save.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
         clock = new System.Windows.Forms.Timer { Interval = 1500 }; clock.Tick += delegate { UpdateStatus(); }; clock.Start();
         FormClosed += delegate { clock.Dispose(); if (login != null) login.Dispose(); };

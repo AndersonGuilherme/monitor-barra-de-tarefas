@@ -9,7 +9,7 @@ if (-not [Environment]::Is64BitOperatingSystem) { throw 'Este pacote requer Wind
 $source = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\')
 $target = [IO.Path]::GetFullPath($Destino).TrimEnd('\')
 if ($source -eq $target) { throw 'Extraia o ZIP em outra pasta antes de instalar neste destino.' }
-$required = @('TaskbarMonitor.exe','TaskbarMonitor.exe.config','monitor.ico','Configurar-Inicializacao.ps1','instalar-inicializacao.ps1','LEIA-ME.md','THIRD-PARTY-NOTICES.md')
+$required = @('TaskbarMonitor.exe','TaskbarMonitor.exe.config','monitor.ico','Aplicar-Atualizacao.ps1','Configurar-Inicializacao.ps1','instalar-inicializacao.ps1','LEIA-ME.md','THIRD-PARTY-NOTICES.md')
 foreach ($file in $required) { if (-not (Test-Path -LiteralPath (Join-Path $source $file))) { throw "Arquivo ausente: $file. Extraia o ZIP completo antes de instalar." } }
 if (-not (Test-Path -LiteralPath (Join-Path $source 'LibreHardwareMonitor\LibreHardwareMonitorLib.dll'))) { throw 'A pasta de bibliotecas não foi extraída.' }
 if (-not $SomenteArquivos -and @(Get-Process TaskbarMonitor -ErrorAction SilentlyContinue).Count -gt 0) { throw 'Encerre o monitor pelo menu Sair, perto do relógio, antes de instalar ou atualizar.' }

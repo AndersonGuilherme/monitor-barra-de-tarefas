@@ -13,6 +13,15 @@ jobs:
       - name: Compilar, testar e criar pacote
         shell: powershell
         run: .\empacotar.ps1
+      - name: Testar instalacao e rollback do atualizador
+        shell: powershell
+        run: |
+          $baseline = Join-Path $env:RUNNER_TEMP 'monitor-v1.0.3.zip'
+          Invoke-WebRequest -UseBasicParsing 'https://github.com/AndersonGuilherme/monitor-barra-de-tarefas/releases/download/v1.0.3/Monitor-Barra-de-Tarefas-v1.0.3-win-x64.zip' -OutFile $baseline
+          if ((Get-FileHash $baseline).Hash.ToLowerInvariant() -ne '30f53052841b7eba65a91b550529d034a1c6000f9a3f667bcfa0f60c8e440a92') { throw 'Baseline de teste invalida.' }
+          $version = [version](Get-Item TaskbarMonitor.preview.exe).VersionInfo.FileVersion
+          $package = Join-Path $PWD ('dist\Monitor-Barra-de-Tarefas-v' + $version.ToString(3) + '-win-x64.zip')
+          .\tests\Test-Atualizador.ps1 -BaselineZip $baseline -NewPackage $package -ExpectedVersion $version.ToString(3)
       - uses: actions/upload-artifact@v4
         with:
           name: Monitor-Barra-de-Tarefas-win-x64

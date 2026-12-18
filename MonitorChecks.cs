@@ -30,7 +30,9 @@ class MonitorChecks {
    }
    var bottom = PopupLayout.Fit(cases[0], new Rectangle(0,1032,300,48), new Size(420,600));
    if(bottom.Bottom >= 1032) throw new Exception("Painel deve ficar acima da barra inferior.");
-   Console.WriteLine("OK: preferências e posicionamento do painel em monitores e bordas diferentes.");
+   if (GitHubUpdates.ParseVersion("v1.0.10") <= GitHubUpdates.ParseVersion("v1.0.9")) throw new Exception("Comparação de versões incorreta.");
+   if (GitHubUpdates.ParseVersion("v1.0.4") != new Version(1,0,4,0)) throw new Exception("Normalização de versão incorreta.");
+   Console.WriteLine("OK: preferências, posicionamento do painel e comparação de versões de atualização.");
   } finally { if (File.Exists(path)) File.Delete(path); }
  }
 }
