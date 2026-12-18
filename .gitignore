@@ -8,6 +8,7 @@
 *.sha256
 .cache/
 vendor/
+LibreHardwareMonitor/
 dist/
 MonitorChecks.exe.config
 TaskbarMonitor.preview.exe.config
@@ -21,3 +22,4 @@ settings.json
 *credentials*
 *usage-cache*
 *publish*
+detalhes-preview.png

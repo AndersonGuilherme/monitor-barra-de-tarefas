@@ -531,10 +531,22 @@ public class TaskbarMeter : ApplicationContext
             return File.Exists(path) ? System.Reflection.Assembly.LoadFrom(path) : null;
         };
         Preferences.Load();
+        if (args.Length == 2 && args[0] == "--details-preview")
+        {
+            var sample = new TaskbarMeter(false);
+            var details = new MonitorDetails(sample);
+            using (var bitmap = new Bitmap(MonitorDetails.Width, details.Height))
+            {
+                using (var graphics = Graphics.FromImage(bitmap)) details.Paint(graphics);
+                bitmap.Save(args[1], ImageFormat.Png);
+            }
+            HardwareSensors.Close();
+            return;
+        }
         if (args.Length > 0 && args[0] == "--elevated-settings") Thread.Sleep(1500);
         var eventSecurity = new System.Security.AccessControl.EventWaitHandleSecurity();
         string sid = System.Security.Principal.WindowsIdentity.GetCurrent().User.Value;
-        eventSecurity.SetSecurityDescriptorSddlForm("D:(A;;GA;;;" + sid + ")S:(ML;;NW;;;ME)");
+        eventSecurity.SetSecurityDescriptorSddlForm("D:(A;;GA;;;" + sid + ")");
         bool eventCreated;
         settingsRequest = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\TaskbarMonitorOpenSettings", out eventCreated, eventSecurity);
         openSettingsOnStart = Preferences.FirstRun || (args.Length > 0 && (args[0] == "--settings" || args[0] == "--elevated-settings"));
@@ -789,6 +801,8 @@ public class MeterWindow : Form
     readonly TaskbarMeter app;
     readonly IntPtr taskbar;
     readonly ToolTip tip;
+    MonitorDetails details;
+    float detailsScale = 1;
     bool hover, dirty = true, shown = true;
     int lastX = int.MinValue, lastY, lastH;
 
@@ -807,6 +821,27 @@ public class MeterWindow : Form
         tip.InitialDelay = 400;
         tip.AutoPopDelay = 20000;
         tip.ShowAlways = true;
+        tip.OwnerDraw = true;
+        tip.UseAnimation = false;
+        tip.UseFading = false;
+        tip.Popup += delegate(object sender, PopupEventArgs e)
+        {
+            details = new MonitorDetails(app);
+            using (var graphics = CreateGraphics()) detailsScale = graphics.DpiX / 96f;
+            float limit = (Screen.FromControl(this).WorkingArea.Height - 20f) / details.Height;
+            detailsScale = Math.Max(0.5f, Math.Min(detailsScale, limit));
+            e.ToolTipSize = new Size((int)Math.Ceiling(MonitorDetails.Width * detailsScale), (int)Math.Ceiling(details.Height * detailsScale));
+        };
+        tip.Draw += delegate(object sender, DrawToolTipEventArgs e)
+        {
+            if (details == null) details = new MonitorDetails(app);
+            var state = e.Graphics.Save();
+            e.Graphics.ScaleTransform(detailsScale, detailsScale);
+            details.Paint(e.Graphics);
+            e.Graphics.Restore(state);
+        };
+        tip.SetToolTip(this, "Resumo do computador");
+        FormClosed += delegate { tip.Dispose(); };
 
         MouseEnter += delegate { hover = true; dirty = true; Place(false); };
         MouseLeave += delegate { hover = false; dirty = true; Place(false); };
@@ -852,7 +887,7 @@ public class MeterWindow : Form
 
     public void Place(bool fresh)
     {
-        if (fresh) { tip.SetToolTip(this, app.Tooltip); dirty = true; }
+        if (fresh) dirty = true;
 
         Native.RECT tr;
         if (!Native.IsWindow(taskbar) || !Native.GetWindowRect(taskbar, out tr)) { SetShown(false); return; }

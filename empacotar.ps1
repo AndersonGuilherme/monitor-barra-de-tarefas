@@ -1,4 +1,4 @@
-param([string]$Version = '1.0.0')
+param([string]$Version = '1.0.1')
 $ErrorActionPreference = 'Stop'
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use uma versão no formato 1.0.0.' }
 & (Join-Path $PSScriptRoot 'compilar.ps1') -Testar

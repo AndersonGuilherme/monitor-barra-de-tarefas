@@ -8,7 +8,7 @@ Monitor para Windows x64 com CPU, RAM, GPU, VRAM, temperaturas e uso do Claude n
 
 1. Entre no GitHub com a conta que tem acesso a este repositório privado.
 2. Abra [a versão mais recente](https://github.com/AndersonGuilherme/monitor-barra-de-tarefas/releases/latest).
-3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.0-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
+3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.1-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
 4. Extraia o ZIP inteiro em uma pasta. Não execute o instalador dentro da visualização de ZIP do Windows.
 5. Dê dois cliques em **Instalar.cmd**. Ele instala na sua pasta de aplicativos, cria atalhos na Área de Trabalho e no menu Iniciar e configura a inicialização com o Windows.
 6. Abra o atalho **Monitor da Barra de Tarefas**. Se ele já estiver rodando, abrir novamente mostra as configurações.
@@ -55,7 +55,7 @@ No PowerShell do Windows, dentro da pasta do repositório:
 
 ```powershell
 .\compilar.ps1 -Testar
-.\empacotar.ps1 -Version 1.0.0
+.\empacotar.ps1 -Version 1.0.1
 ```
 
 As dependências são baixadas da versão oficial **LibreHardwareMonitor v0.9.6**, com SHA256 fixo verificado antes da extração. O pacote final e seu checksum são gerados em `dist`. Não é preciso Visual Studio: o script usa o compilador do .NET Framework do Windows. GitHub Actions também compila, testa e guarda o pacote como artefato.
@@ -67,3 +67,4 @@ O instalador aceita `-SemInicializacao` e `-SemAbrir`. Para uma verificação is
 Veja [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) e `licenses`. A LibreHardwareMonitorLib é distribuída sem modificações sob MPL-2.0, com os avisos de terceiros do projeto original. Seu código-fonte correspondente está disponível na [tag v0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6). PawnIO é instalado separadamente. Não foi criado um novo driver de kernel.
 
 O ícone do aplicativo é próprio e pode ser reproduzido por `criar-icone.ps1`.
+
