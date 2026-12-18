@@ -182,7 +182,7 @@ sealed class SettingsWindow : Form
         AddLabel(sensors, "Sensores integrados", 20, 16, 730, 32, 16);
         AddLabel(sensors, "LibreHardwareMonitorLib lê os sensores diretamente. Você não precisa abrir outro monitor.", 20, 58, 760, 38, 10);
         sensorStatus = AddLabel(sensors, "", 20, 102, 755, 48, 10);
-        B(sensors, HardwareSensors.IsAdmin ? "Acesso administrativo ativo" : "Habilitar sensores de CPU / placa-mãe", 22, 160, 385, delegate { Elevate(); });
+        B(sensors, "Ativar temperaturas ao iniciar o Windows", 22, 160, 420, delegate { Elevate(); });
         sensorValues = new TextBox { Location = new Point(22, 217), Size = new Size(750, 170), Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = bg, ForeColor = ink, BorderStyle = BorderStyle.FixedSingle, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
         sensors.Controls.Add(sensorValues);
         AddLabel(sensors, "Quando houver vários sensores, a barra mostra a maior temperatura do grupo.", 22, 390, 750, 28, 9);
@@ -243,7 +243,7 @@ sealed class SettingsWindow : Form
         }
         catch { account.Text = "Conta desconectada. Clique em Entrar para autorizar."; }
         usage.Text = "Sessão (5 h): " + Pct(ClaudeUsage.Session) + "     Semana: " + Pct(ClaudeUsage.Weekly) + "\n" + ClaudeUsage.Status + (ClaudeUsage.Updated == DateTime.MinValue ? "" : " · atualizado " + ClaudeUsage.Updated.ToString("dd/MM HH:mm"));
-        sensorStatus.Text = HardwareSensors.Status;
+        sensorStatus.Text = HardwareSensors.Status + (InicializacaoAutomatica.Enabled ? "\nInicialização com temperaturas: ATIVA para esta conta." : "\nAtive abaixo para autorizar uma vez e iniciar automaticamente.");
         var lines = new List<string>(); foreach (var sensor in HardwareSensors.Values) lines.Add(sensor.Key + ": " + sensor.Value + " °C");
         if (lines.Count == 0) lines.Add("Aguardando sensores. Para CPU e placa-mãe, habilite o acesso administrativo acima.");
         string text = string.Join(Environment.NewLine, lines.ToArray()); if (sensorValues.Text != text) sensorValues.Text = text;
@@ -252,12 +252,11 @@ sealed class SettingsWindow : Form
     static void OpenUrl(string url) { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } }
     void Elevate()
     {
-        if (HardwareSensors.IsAdmin) { feedback.Text = "O acesso administrativo já está ativo."; return; }
         try
         {
             Save();
-            Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--elevated-settings") { UseShellExecute = true, Verb = "runas", WorkingDirectory = AppDomain.CurrentDomain.BaseDirectory });
-            app.Shutdown();
+            InicializacaoAutomatica.Configure(true, true);
+            feedback.Text = "Autorize o Windows uma vez. O monitor será reiniciado com temperaturas.";
         }
         catch (System.ComponentModel.Win32Exception) { feedback.Text = "Acesso administrativo não autorizado. O monitor continua funcionando."; }
         catch (Exception ex) { feedback.Text = ex.Message; }

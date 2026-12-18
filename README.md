@@ -8,9 +8,9 @@ Monitor para Windows x64 com CPU, RAM, GPU, VRAM, temperaturas e uso do Claude n
 
 1. Entre no GitHub com a conta que tem acesso a este repositório privado.
 2. Abra [a versão mais recente](https://github.com/AndersonGuilherme/monitor-barra-de-tarefas/releases/latest).
-3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.1-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
+3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.2-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
 4. Extraia o ZIP inteiro em uma pasta. Não execute o instalador dentro da visualização de ZIP do Windows.
-5. Dê dois cliques em **Instalar.cmd**. Ele instala na sua pasta de aplicativos, cria atalhos na Área de Trabalho e no menu Iniciar e configura a inicialização com o Windows.
+5. Dê dois cliques em **Instalar.cmd**. Ele instala na sua pasta de aplicativos, cria atalhos na Área de Trabalho e no menu Iniciar e solicita uma autorização administrativa para iniciar com o Windows já lendo as temperaturas.
 6. Abra o atalho **Monitor da Barra de Tarefas**. Se ele já estiver rodando, abrir novamente mostra as configurações.
 
 O pacote já contém o executável e as bibliotecas necessárias. Não é preciso compilar. Requer **Windows 10/11 x64** e **.NET Framework 4.7.2 ou superior**. O aplicativo não tem assinatura digital de um fornecedor comercial.
@@ -35,7 +35,7 @@ Não é preciso manter o LibreHardwareMonitor aberto: sua biblioteca está integ
 
 Após formatar, instale o driver **PawnIO** se precisar dos sensores de CPU e placa-mãe. Obtenha-o somente no [site do projeto](https://pawnio.eu/) ou no [repositório oficial](https://github.com/namazso/PawnIO). O instalador deste monitor não instala drivers silenciosamente.
 
-Em **Temperaturas**, o botão **Habilitar sensores de CPU / placa-mãe** reinicia o programa com a confirmação administrativa do Windows. A autorização vale para aquela execução; a inicialização comum do Windows continua sem elevação. GPU/discos podem fornecer leituras sem esse acesso. Alguns sensores dependem do hardware e do driver; indisponibilidade aparece como `--`, nunca como uma temperatura inventada.
+Em **Temperaturas**, o botão **Ativar temperaturas ao iniciar o Windows** solicita uma autorização administrativa uma única vez e cria uma tarefa agendada para a conta atual. A tarefa inicia o monitor com privilégios elevados ao entrar no Windows, após oito segundos, sem guardar sua senha nem pedir confirmação a cada login. As temperaturas de CPU e placa-mãe são ativadas na barra. A opção **Iniciar com o Windows (com temperaturas)** no menu permite desativar ou reativar essa tarefa. Use essa configuração novamente se mover o aplicativo de pasta. GPU/discos podem fornecer leituras sem esse acesso. Alguns sensores dependem do hardware e do driver; indisponibilidade aparece como `--`, nunca como uma temperatura inventada.
 
 Se houver vários sensores de um grupo, a barra mostra a maior temperatura. A aba Temperaturas lista os sensores individualmente.
 
@@ -55,7 +55,7 @@ No PowerShell do Windows, dentro da pasta do repositório:
 
 ```powershell
 .\compilar.ps1 -Testar
-.\empacotar.ps1 -Version 1.0.1
+.\empacotar.ps1 -Version 1.0.2
 ```
 
 As dependências são baixadas da versão oficial **LibreHardwareMonitor v0.9.6**, com SHA256 fixo verificado antes da extração. O pacote final e seu checksum são gerados em `dist`. Não é preciso Visual Studio: o script usa o compilador do .NET Framework do Windows. GitHub Actions também compila, testa e guarda o pacote como artefato.
@@ -67,4 +67,5 @@ O instalador aceita `-SemInicializacao` e `-SemAbrir`. Para uma verificação is
 Veja [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) e `licenses`. A LibreHardwareMonitorLib é distribuída sem modificações sob MPL-2.0, com os avisos de terceiros do projeto original. Seu código-fonte correspondente está disponível na [tag v0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6). PawnIO é instalado separadamente. Não foi criado um novo driver de kernel.
 
 O ícone do aplicativo é próprio e pode ser reproduzido por `criar-icone.ps1`.
+
 

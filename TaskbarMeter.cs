@@ -597,10 +597,10 @@ public class TaskbarMeter : ApplicationContext
         Menu.Items.Add("Atualizar uso do Claude agora", null, delegate { ClaudeUsage.Refresh(); });
         Menu.Items.Add("Abrir página de uso do Claude", null, delegate { try { Process.Start("https://claude.ai/settings/usage"); } catch { } });
         Menu.Items.Add(new ToolStripSeparator());
-        startupItem = new ToolStripMenuItem("Iniciar com o Windows");
+        startupItem = new ToolStripMenuItem("Iniciar com o Windows (com temperaturas)");
         startupItem.Click += delegate { ToggleStartup(); };
         Menu.Items.Add(startupItem);
-        Menu.Opening += delegate { startupItem.Checked = File.Exists(StartupLink); };
+        Menu.Opening += delegate { startupItem.Checked = InicializacaoAutomatica.Enabled || File.Exists(StartupLink); };
         Menu.Items.Add(new ToolStripSeparator());
         Menu.Items.Add("Sair", null, delegate { Quit(); });
         tray = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = "Monitor da Barra de Tarefas", ContextMenuStrip = Menu, Visible = true };
@@ -647,14 +647,7 @@ public class TaskbarMeter : ApplicationContext
     {
         try
         {
-            if (File.Exists(StartupLink)) { File.Delete(StartupLink); return; }
-            var shellType = Type.GetTypeFromProgID("WScript.Shell");
-            object shell = Activator.CreateInstance(shellType);
-            object lnk = shellType.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { StartupLink });
-            var lt = lnk.GetType();
-            lt.InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, lnk, new object[] { Application.ExecutablePath });
-            lt.InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, lnk, new object[] { Path.GetDirectoryName(Application.ExecutablePath) });
-            lt.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, lnk, null);
+            InicializacaoAutomatica.Configure(!(InicializacaoAutomatica.Enabled || File.Exists(StartupLink)), false);
         }
         catch (Exception ex) { MessageBox.Show("Não foi possível alterar a inicialização: " + ex.Message); }
     }
