@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Forms;
 
 // Um resumo desenhado em vez do tooltip de texto padrão do Windows.
 sealed class MonitorDetails
@@ -35,9 +36,6 @@ sealed class MonitorDetails
             temperatures.Add(new KeyValuePair<string, int>(HardwareSensors.IsAdmin ? "CPU · sensor indisponível" : "CPU · habilite o acesso administrativo", -1));
         if (Gpu.Temp >= 0) temperatures.Add(new KeyValuePair<string, int>("GPU · núcleo", Gpu.Temp));
         foreach (var disk in Temps.Disks) temperatures.Add(new KeyValuePair<string, int>(disk.Key.Replace("SSD ", "SSD · "), disk.Value));
-        // Mantém o painel dentro da área útil, mesmo em placas com dezenas de sensores.
-        int max = Math.Max(1, (System.Windows.Forms.Screen.PrimaryScreen.WorkingArea.Height - 390) / 25);
-        if (temperatures.Count > max) temperatures.RemoveRange(max, temperatures.Count - max);
     }
 
     static string SensorName(string raw)
@@ -131,4 +129,82 @@ sealed class MonitorDetails
     {
         using (var b = new SolidBrush(color)) using (var f = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap, Alignment = right ? StringAlignment.Far : StringAlignment.Near }) g.DrawString(text, font, b, bounds, f);
     }
+}
+
+static class PopupLayout
+{
+    public static Rectangle Fit(Rectangle work, Rectangle anchor, Size desired)
+    {
+        int margin = 8;
+        int width = Math.Min(desired.Width, Math.Max(1, work.Width - 2 * margin));
+        int height = Math.Min(desired.Height, Math.Max(1, work.Height - 2 * margin));
+        int x = Math.Max(work.Left + margin, Math.Min(anchor.Left, work.Right - margin - width));
+        int y = anchor.Top - height - margin;
+        if (y < work.Top + margin) y = anchor.Bottom + margin;
+        y = Math.Max(work.Top + margin, Math.Min(y, work.Bottom - margin - height));
+        return new Rectangle(x, y, width, height);
+    }
+}
+
+// Janela própria: o tooltip nativo pode posicionar painéis altos abaixo da tela.
+sealed class DetailsPopup : Form
+{
+    readonly TaskbarMeter app;
+    readonly Control anchor;
+    readonly Timer clock;
+    MonitorDetails details;
+    DateTime showAt, lastUpdate, leaveAt = DateTime.MaxValue;
+    float scale = 1;
+    public DetailsPopup(TaskbarMeter app, Control anchor)
+    {
+        this.app = app; this.anchor = anchor;
+        FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false;
+        StartPosition = FormStartPosition.Manual; TopMost = true;
+        Text = "Visão geral do computador";
+        BackColor = Color.FromArgb(16, 23, 35);
+        DoubleBuffered = true; ResizeRedraw = true;
+        clock = new Timer { Interval = 100 }; clock.Tick += Tick;
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams
+    {
+        get { var cp = base.CreateParams; cp.ExStyle |= 0x80 | 0x08000000; return cp; }
+    }
+    public void BeginHover()
+    {
+        showAt = DateTime.UtcNow.AddMilliseconds(350); leaveAt = DateTime.MaxValue; clock.Start();
+    }
+    public void Dismiss() { Hide(); clock.Stop(); leaveAt = DateTime.MaxValue; }
+    void Tick(object sender, EventArgs e)
+    {
+        if (anchor.IsDisposed || !anchor.Visible) { Dismiss(); return; }
+        var area = anchor.RectangleToScreen(anchor.ClientRectangle);
+        bool inside = area.Contains(Cursor.Position) || (Visible && Bounds.Contains(Cursor.Position));
+        if (!inside)
+        {
+            if (leaveAt == DateTime.MaxValue) leaveAt = DateTime.UtcNow;
+            if ((DateTime.UtcNow - leaveAt).TotalMilliseconds > 240) Dismiss();
+            return;
+        }
+        leaveAt = DateTime.MaxValue;
+        if (!Visible && DateTime.UtcNow < showAt) return;
+        if (!Visible || (DateTime.UtcNow - lastUpdate).TotalSeconds >= 1)
+        {
+            details = new MonitorDetails(app); lastUpdate = DateTime.UtcNow;
+            Rectangle work = Screen.FromRectangle(area).WorkingArea;
+            using (var graphics = anchor.CreateGraphics()) scale = graphics.DpiX / 96f;
+            scale = Math.Min(scale, Math.Min((work.Width - 16f) / MonitorDetails.Width, (work.Height - 16f) / details.Height));
+            scale = Math.Max(0.1f, scale);
+            Bounds = PopupLayout.Fit(work, area, new Size((int)Math.Ceiling(MonitorDetails.Width * scale), (int)Math.Ceiling(details.Height * scale)));
+            if (!Visible) Show(anchor);
+            Invalidate();
+        }
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (details == null) return;
+        e.Graphics.ScaleTransform(scale, scale); details.Paint(e.Graphics);
+    }
+    protected override void Dispose(bool disposing) { if (disposing) clock.Dispose(); base.Dispose(disposing); }
 }

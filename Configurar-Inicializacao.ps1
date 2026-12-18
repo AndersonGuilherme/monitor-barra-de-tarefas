@@ -2,7 +2,8 @@ param(
     [ValidateSet('Ativar','Desativar')][string]$Acao = 'Ativar',
     [switch]$Reiniciar,
     [switch]$ValidarSomente,
-    [switch]$VerificarSensores
+    [switch]$VerificarSensores,
+    [switch]$Atualizar
 )
 $ErrorActionPreference = 'Stop'
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -24,6 +25,18 @@ try {
     }
     if (-not ([Security.Principal.WindowsPrincipal]::new($identity)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Autorize este procedimento uma vez como administrador.' }
     New-Item -ItemType Directory -Path $data -Force | Out-Null
+    if ($Atualizar) {
+        $newExe = Join-Path $PSScriptRoot 'TaskbarMonitor.preview.exe'
+        if (-not (Test-Path -LiteralPath $newExe)) { throw 'Nova versao nao encontrada.' }
+        foreach ($process in @(Get-CimInstance Win32_Process -Filter "Name='TaskbarMonitor.exe'")) {
+            if ($process.ExecutablePath -and [IO.Path]::GetFullPath($process.ExecutablePath) -ieq $exe) {
+                $running = Get-Process -Id $process.ProcessId -ErrorAction SilentlyContinue
+                if ($running) { Stop-Process -Id $running.Id -Force; $running.WaitForExit(5000) | Out-Null }
+            }
+        }
+        Copy-Item -LiteralPath $newExe -Destination $exe -Force
+        if ((Get-FileHash $newExe).Hash -ne (Get-FileHash $exe).Hash) { throw 'Nova versao nao confere.' }
+    }
     if ($Acao -eq 'Desativar') {
         $existing = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
         if ($existing) { Disable-ScheduledTask -InputObject $existing | Out-Null }

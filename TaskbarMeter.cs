@@ -793,9 +793,7 @@ public class MeterWindow : Form
 
     readonly TaskbarMeter app;
     readonly IntPtr taskbar;
-    readonly ToolTip tip;
-    MonitorDetails details;
-    float detailsScale = 1;
+    readonly DetailsPopup detailsPopup;
     bool hover, dirty = true, shown = true;
     int lastX = int.MinValue, lastY, lastH;
 
@@ -810,36 +808,14 @@ public class MeterWindow : Form
         Size = new Size(1, 1);
         Text = "Monitor CPU/Memória/GPU/Claude";
 
-        tip = new ToolTip();
-        tip.InitialDelay = 400;
-        tip.AutoPopDelay = 20000;
-        tip.ShowAlways = true;
-        tip.OwnerDraw = true;
-        tip.UseAnimation = false;
-        tip.UseFading = false;
-        tip.Popup += delegate(object sender, PopupEventArgs e)
-        {
-            details = new MonitorDetails(app);
-            using (var graphics = CreateGraphics()) detailsScale = graphics.DpiX / 96f;
-            float limit = (Screen.FromControl(this).WorkingArea.Height - 20f) / details.Height;
-            detailsScale = Math.Max(0.5f, Math.Min(detailsScale, limit));
-            e.ToolTipSize = new Size((int)Math.Ceiling(MonitorDetails.Width * detailsScale), (int)Math.Ceiling(details.Height * detailsScale));
-        };
-        tip.Draw += delegate(object sender, DrawToolTipEventArgs e)
-        {
-            if (details == null) details = new MonitorDetails(app);
-            var state = e.Graphics.Save();
-            e.Graphics.ScaleTransform(detailsScale, detailsScale);
-            details.Paint(e.Graphics);
-            e.Graphics.Restore(state);
-        };
-        tip.SetToolTip(this, "Resumo do computador");
-        FormClosed += delegate { tip.Dispose(); };
+        detailsPopup = new DetailsPopup(app, this);
+        FormClosed += delegate { detailsPopup.Dispose(); };
 
-        MouseEnter += delegate { hover = true; dirty = true; Place(false); };
+        MouseEnter += delegate { hover = true; dirty = true; Place(false); detailsPopup.BeginHover(); };
         MouseLeave += delegate { hover = false; dirty = true; Place(false); };
         MouseUp += (s, e) =>
         {
+            detailsPopup.Dismiss();
             if (e.Button == MouseButtons.Right) { Native.SetForegroundWindow(Handle); app.Menu.Show(Cursor.Position); }
             else if (e.Button == MouseButtons.Left) app.ShowSettings();
         };
@@ -861,7 +837,7 @@ public class MeterWindow : Form
     {
         if (v == shown) return;
         shown = v;
-        if (v) { Show(); dirty = true; } else Hide();
+        if (v) { Show(); dirty = true; } else { detailsPopup.Dismiss(); Hide(); }
     }
 
     bool IsFullscreenApp()

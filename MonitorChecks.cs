@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Drawing;
 class MonitorChecks {
  [STAThread] static void Main() {
   string path = Path.Combine(Path.GetTempPath(), "TaskbarMonitor-check-" + Guid.NewGuid().ToString("N") + ".json");
@@ -17,7 +18,19 @@ class MonitorChecks {
    File.WriteAllText(path, "{\"indicators\":[\"cpu\",\"desconhecido\"],\"offset\":99999,\"autoRenew\":true}");
    Preferences.Load(path);
    if (!Preferences.Selected.SetEquals(new[] { "cpu" }) || Preferences.Offset != 1600) throw new Exception("Validação falhou.");
-   Console.WriteLine("OK: persistência, atualização atômica, seleção e limites de posição.");
+   var cases = new[] {
+    new Rectangle(0,0,1920,1032), new Rectangle(-1920,0,1920,1032),
+    new Rectangle(1920,-1080,2560,1392), new Rectangle(0,48,1280,672)
+   };
+   foreach (var work in cases) {
+    foreach (var point in new[] { new Point(work.Left,work.Bottom), new Point(work.Right-60,work.Top-48) }) {
+     var popup = PopupLayout.Fit(work, new Rectangle(point, new Size(300,48)), new Size(420,760));
+     if(!work.Contains(popup)) throw new Exception("Painel fora do monitor: " + popup);
+    }
+   }
+   var bottom = PopupLayout.Fit(cases[0], new Rectangle(0,1032,300,48), new Size(420,600));
+   if(bottom.Bottom >= 1032) throw new Exception("Painel deve ficar acima da barra inferior.");
+   Console.WriteLine("OK: preferências e posicionamento do painel em monitores e bordas diferentes.");
   } finally { if (File.Exists(path)) File.Delete(path); }
  }
 }
