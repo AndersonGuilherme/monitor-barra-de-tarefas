@@ -1,0 +1,69 @@
+# Monitor da Barra de Tarefas
+
+![Ícone](monitor-icon.png)
+
+Monitor para Windows x64 com CPU, RAM, GPU, VRAM, temperaturas e uso do Claude na barra de tarefas. Inclui configurações de exibição, acesso ao login oficial do Claude Code e leitura integrada de sensores pela LibreHardwareMonitorLib.
+
+## Baixar e reinstalar depois de formatar
+
+1. Entre no GitHub com a conta que tem acesso a este repositório privado.
+2. Abra [a versão mais recente](https://github.com/AndersonGuilherme/monitor-barra-de-tarefas/releases/latest).
+3. Em **Assets**, baixe `Monitor-Barra-de-Tarefas-v1.0.0-win-x64.zip`. O botão **Code > Download ZIP** baixa o código-fonte, não o aplicativo compilado.
+4. Extraia o ZIP inteiro em uma pasta. Não execute o instalador dentro da visualização de ZIP do Windows.
+5. Dê dois cliques em **Instalar.cmd**. Ele instala na sua pasta de aplicativos, cria atalhos na Área de Trabalho e no menu Iniciar e configura a inicialização com o Windows.
+6. Abra o atalho **Monitor da Barra de Tarefas**. Se ele já estiver rodando, abrir novamente mostra as configurações.
+
+O pacote já contém o executável e as bibliotecas necessárias. Não é preciso compilar. Requer **Windows 10/11 x64** e **.NET Framework 4.7.2 ou superior**. O aplicativo não tem assinatura digital de um fornecedor comercial.
+
+Para usar sem instalar, execute `TaskbarMonitor.exe` na pasta extraída e mantenha a pasta `LibreHardwareMonitor`, o arquivo `.exe.config` e o ícone ao lado dele. Para atualizar uma instalação, escolha **Sair** no menu do monitor antes de executar o instalador da nova versão.
+
+## Conectar o Claude novamente
+
+O pacote não inclui conta, senha ou token. Depois de formatar:
+
+1. Instale o **Claude Code para Windows** seguindo as [instruções oficiais](https://code.claude.com/docs/en/setup).
+2. Nas configurações do monitor, abra **Conta Claude > Entrar / trocar conta**.
+3. Termine a autorização no navegador e no terminal oficial que será aberto. O monitor detecta a atualização do login automaticamente.
+
+São exibidos os limites da sessão de **5 horas** e da **semana**, quando fornecidos pela API da Anthropic. Não há contador diário nesta integração. A renovação automática pode ser desmarcada; quando ativa, ela faz uma solicitação mínima ao Claude, que pode consumir uso. Falhas temporárias mantêm os últimos números e seu horário de atualização.
+
+O login é compartilhado com o Claude Code. Trocar a conta também altera a conta usada pela CLI. A API de uso pode mudar e não há garantia de disponibilidade permanente.
+
+## Temperaturas da CPU, GPU, placa-mãe e discos
+
+Não é preciso manter o LibreHardwareMonitor aberto: sua biblioteca está integrada ao programa.
+
+Após formatar, instale o driver **PawnIO** se precisar dos sensores de CPU e placa-mãe. Obtenha-o somente no [site do projeto](https://pawnio.eu/) ou no [repositório oficial](https://github.com/namazso/PawnIO). O instalador deste monitor não instala drivers silenciosamente.
+
+Em **Temperaturas**, o botão **Habilitar sensores de CPU / placa-mãe** reinicia o programa com a confirmação administrativa do Windows. A autorização vale para aquela execução; a inicialização comum do Windows continua sem elevação. GPU/discos podem fornecer leituras sem esse acesso. Alguns sensores dependem do hardware e do driver; indisponibilidade aparece como `--`, nunca como uma temperatura inventada.
+
+Se houver vários sensores de um grupo, a barra mostra a maior temperatura. A aba Temperaturas lista os sensores individualmente.
+
+## Personalizar e abrir as configurações
+
+Clique nos indicadores da barra, dê dois cliques no ícone perto do relógio ou use o atalho da Área de Trabalho. Na aba **Exibição**, marque os indicadores desejados, ajuste a posição e clique em **Salvar alterações**. Pelo menos um indicador deve ficar ativo.
+
+O clique direito abre o menu, incluindo **Configurações**, **Iniciar com o Windows** e **Sair**. Fechar a janela de configurações mantém o monitor rodando.
+
+## Dados locais
+
+As preferências e o cache de uso ficam em `%LOCALAPPDATA%\TaskbarMonitor`. O login permanece no arquivo gerenciado pelo Claude Code em `%USERPROFILE%\.claude\.credentials.json`. Credenciais, preferências pessoais, capturas e diagnósticos não são publicados neste repositório nem incluídos na versão para download.
+
+## Compilar e criar o pacote
+
+No PowerShell do Windows, dentro da pasta do repositório:
+
+```powershell
+.\compilar.ps1 -Testar
+.\empacotar.ps1 -Version 1.0.0
+```
+
+As dependências são baixadas da versão oficial **LibreHardwareMonitor v0.9.6**, com SHA256 fixo verificado antes da extração. O pacote final e seu checksum são gerados em `dist`. Não é preciso Visual Studio: o script usa o compilador do .NET Framework do Windows. GitHub Actions também compila, testa e guarda o pacote como artefato.
+
+O instalador aceita `-SemInicializacao` e `-SemAbrir`. Para uma verificação isolada sem criar atalhos: `Instalar.ps1 -Destino <pasta-de-teste> -SemAbrir -SomenteArquivos`.
+
+## Componentes e licenças
+
+Veja [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) e `licenses`. A LibreHardwareMonitorLib é distribuída sem modificações sob MPL-2.0, com os avisos de terceiros do projeto original. Seu código-fonte correspondente está disponível na [tag v0.9.6](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6). PawnIO é instalado separadamente. Não foi criado um novo driver de kernel.
+
+O ícone do aplicativo é próprio e pode ser reproduzido por `criar-icone.ps1`.

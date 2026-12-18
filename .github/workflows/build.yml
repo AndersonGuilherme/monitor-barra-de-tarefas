@@ -1,0 +1,21 @@
+name: Compilar e empacotar Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar, testar e criar pacote
+        shell: powershell
+        run: .\empacotar.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monitor-Barra-de-Tarefas-win-x64
+          path: |
+            dist/*.zip
+            dist/*.sha256
